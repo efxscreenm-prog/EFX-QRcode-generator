@@ -1,22 +1,12 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EFX QR · Gestion des catégories et QR codes</title>
-<meta name="theme-color" content="#C58B12"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EFX QR"><meta name="description" content="EFX QR — Créez, gérez et partagez vos QR codes."><link rel="manifest" href="./manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"><link rel="apple-touch-icon" href="./icons/icon-192.png">
-<style>:root{--bg:#f6f4f5;--c:#fff;--ink:#22161c;--l:#ddd2d7;--v:#6d1638;color-scheme:light}@media(prefers-color-scheme:dark){:root{--bg:#191215;--c:#251b20;--ink:#f2e9ed;--l:#43323a;--v:#a83a64}}
+<meta name="theme-color" content="#C58B12"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="EFX QR"><link rel="manifest" href="./manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"><link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>:root{--bg:#f6f4f5;--c:#fff;--ink:#22161c;--l:#ddd2d7;--v:#C58B12;color-scheme:light}@media(prefers-color-scheme:dark){:root{--bg:#191215;--c:#251b20;--ink:#f2e9ed;--l:#43323a;--v:#D6A52A}}
 body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--ink)}header{background:var(--v);color:#fff;padding:12px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}header b{flex:1}
 main{max-width:960px;margin:auto;padding:14px}input,select,button{font:inherit;padding:8px 11px;border-radius:6px;border:1px solid var(--l);background:var(--c);color:var(--ink);max-width:100%}button{cursor:pointer}.go{background:var(--v);color:#fff;border-color:var(--v)}
 nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.c,.r{background:var(--c);border:1px solid var(--l);border-radius:8px;padding:12px;margin:8px 0}.r{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;overflow-wrap:anywhere}
 form.c{display:grid;gap:10px;max-width:360px;margin:30px auto}.note{opacity:.7}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}figure{margin:0;background:#fff;color:#000;border:1px solid var(--l);border-radius:8px;padding:8px;text-align:center}figure img{width:100%}figcaption{font-size:13px}
-@media print{header,nav,.tools,.np{display:none!important}body{background:#fff}.g{grid-template-columns:repeat(3,1fr)}figure{break-inside:avoid}}</style>
-<style id="efxOfficialTheme">
-:root{--bg:#f8f7f3;--c:#fff;--ink:#171717;--l:#e5dfd2;--v:#bd8610;color-scheme:light}
-header{background:#171717;color:#fff;border-bottom:3px solid #c58b12}
-.go,.homecat-link{background:#bd8610;color:#fff;border-color:#bd8610}
-.home-eyebrow,.homecat-link,.home-shortcuts button span{color:#a87508}
-button{transition:transform .15s ease,box-shadow .15s ease}button:hover{transform:translateY(-1px);box-shadow:0 3px 10px #00000018}
-#installApp{background:#c58b12;color:#171717;border-color:#e2b84f;font-weight:700}
-@media(max-width:600px){header{gap:7px}#platformLogo{width:38px!important;height:38px!important}#installApp{font-size:12px;padding:7px 8px}}
-</style>
-</head><body>
-<header><img id="platformLogo" src="./efx-qr-logo.png" alt="Logo officiel EFX QR" style="width:46px;height:46px;object-fit:contain;border-radius:8px;background:#fff;padding:2px"><img id="brandLogo" alt="Logo entreprise" hidden style="width:38px;height:38px;object-fit:contain;border-radius:6px;background:#fff"><b id="brandName">EFX QR</b><span id="who"></span><button id="installApp" type="button">↓ Télécharger l’application</button><button id="out" hidden>Déconnexion</button></header><main id="m"></main>
+@media print{header,nav,.tools,.np{display:none!important}body{background:#fff}.g{grid-template-columns:repeat(3,1fr)}figure{break-inside:avoid}}</style></head><body>
+<header><img id="brandLogo" src="./assets/efx-qr-logo.png" alt="Logo officiel EFX QR" style="width:48px;height:48px;object-fit:contain;border-radius:7px;background:#fff"><b id="brandName">EFX QR</b><span id="who"></span><button id="installApp" type="button">↓ Télécharger l’application</button><button id="out" hidden>Déconnexion</button></header><main id="m"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -42,7 +32,7 @@ function verif(email){$('#m').innerHTML=`<form id="f" class="c"><h2 style="margi
  $('#f').onsubmit=async ev=>{ev.preventDefault();try{ok(await sb.auth.verifyOtp({email,token:$('#o').value.trim(),type:'signup'}));boot()}catch(x){$('#msg').textContent=x.message}}}
 async function boot(){const{data:{session}}=await sb.auth.getSession();if(!session){$('#out').hidden=true;$('#who').textContent='';return login()}
  U=session.user;COMP=ok(await sb.from('qr_entreprises').select('*').eq('user_id',U.id).maybeSingle());if(!COMP){COMP=ok(await sb.from('qr_entreprises').insert({user_id:U.id,nom:U.user_metadata?.entreprise||''}).select().single())}if(SIGNUP_LOGO){const file=SIGNUP_LOGO,ext=(file.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,'');const path=U.id+'/logo.'+ext;ok(await sb.storage.from('qr-assets').upload(path,file,{upsert:true,contentType:file.type}));COMP=ok(await sb.from('qr_entreprises').update({logo_path:path}).eq('user_id',U.id).select().single());SIGNUP_LOGO=null}paintBrand();[ST,AB]=(await Promise.all([sb.rpc('qr_staff'),sb.rpc('qr_abonne')])).map(r=>r.data===true);OW=U.email.toLowerCase()===OWNER;$('#who').textContent=U.email;$('#out').hidden=false;nav()}
-function paintBrand(){const name=(COMP?.nom||'').trim()||'EFX QR';$('#brandName').textContent=name;const im=$('#brandLogo');if(COMP?.logo_path){im.src=sb.storage.from('qr-assets').getPublicUrl(COMP.logo_path).data.publicUrl;im.hidden=false}else im.hidden=true}
+function paintBrand(){const name=(COMP?.nom||'').trim()||'EFX QR';$('#brandName').textContent=name;const im=$('#brandLogo');if(COMP?.logo_path){im.src=sb.storage.from('qr-assets').getPublicUrl(COMP.logo_path).data.publicUrl;im.hidden=false}else{im.src='./assets/efx-qr-logo.png';im.hidden=false}}
 const TABS=()=>[['gen','Générer'],['res','Réserve'],['abo','Abonnement'],['entreprise','Mon entreprise'],...(ST?[['dash','Tableau de bord']]:[])];
 async function nav(){$('#m').innerHTML=`<nav>${TABS().map(([k,l])=>`<button data-t="${k}" class="${k===T?'go':''}">${l}</button>`).join('')}</nav><div id="v">Chargement…</div>`;try{await VIEWS[T]()}catch(e){$('#v').textContent='Erreur : '+e.message}}
 async function genQR(rows){const m=new Map();rows.forEach(o=>m.set(o.c,o));ok(await sb.from('qr_codes').upsert([...m.values()].map(o=>({user_id:U.id,code:o.c,designation:o.n,payload:{v:1,k:'A',...o}})),{onConflict:'user_id,code'}));T='res';nav()}
@@ -97,7 +87,7 @@ if(URL_.includes('VOTRE-PROJET'))$('#m').innerHTML='<div class="c">Configuration
 else{sb=supabase.createClient(URL_,KEY);boot().catch(err)}
 </script>
 <style>
-:root{--bg:#f4f6fb;--c:#fff;--ink:#172033;--l:#e2e7f0;--v:#3157d5;--sidebar:#111b32;--sideink:#eaf0ff}
+:root{--bg:#f4f6fb;--c:#fff;--ink:#172033;--l:#e2e7f0;--v:#C58B12;--sidebar:#111b32;--sideink:#eaf0ff}
 body{background:var(--bg);color:var(--ink);min-height:100vh}header{background:var(--c);color:var(--ink);border-bottom:1px solid var(--l);box-shadow:0 2px 14px #1720330c;position:sticky;top:0;z-index:10}header b{font-size:17px}main{max-width:1400px;padding:22px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:20px;align-items:start}.appside{background:var(--sidebar);color:var(--sideink);border-radius:16px;padding:14px;position:sticky;top:82px;min-height:calc(100vh - 120px)}.appside h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;opacity:.65;padding:8px}.appside nav{display:grid;gap:6px}.appside nav button{width:100%;text-align:left;background:transparent;color:var(--sideink);border:0;padding:11px;border-radius:9px}.appside nav button.go,.appside nav button:hover{background:#ffffff20;color:white}#m{display:contents}#m>nav{display:none}#v{min-width:0}.c,.r{border-color:var(--l);border-radius:14px;box-shadow:0 4px 18px #17203308;padding:16px}.g{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}button.go{background:var(--v);border-color:var(--v);color:white}input,select,textarea,button{border-radius:9px}input,select,textarea{background:var(--c);color:var(--ink);border-color:var(--l)}.dashgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.metric{padding:16px;border:1px solid var(--l);border-radius:13px;background:var(--c)}.metric strong{font-size:24px;display:block}.toptools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.catcard{padding:16px;border:1px solid var(--l);border-radius:13px;background:var(--c)}.catcard h3{margin:0 0 8px}.theme-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.theme-row input[type=color]{width:55px;height:40px;padding:2px}
 @media(max-width:760px){main{display:block;padding:12px}.appside{position:relative;top:auto;min-height:0;margin-bottom:12px}.appside nav{display:flex;overflow:auto}.appside nav button{white-space:nowrap;width:auto}.appside h3{display:none}header{padding:10px}.r{align-items:flex-start}}
 @media print{main{display:block}.appside{display:none!important}}
@@ -202,19 +192,76 @@ VIEWS.home=async()=>{
 const homeStyle=document.createElement('style');homeStyle.textContent=`
 #brandName{letter-spacing:.1px}.homehead{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:22px 24px;background:var(--c);border:1px solid var(--l);border-radius:16px;box-shadow:0 5px 22px #1720330b}.home-eyebrow{font-size:11px;letter-spacing:1.6px;font-weight:800;color:var(--v);margin:0 0 7px}.homehead h1{font-size:27px;margin:0 0 5px}.homehead p{margin-bottom:0}.home-actions{display:flex;gap:8px;flex-wrap:wrap}.home-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:25px 0 13px}.home-toolbar h2{margin:0 0 4px}.home-toolbar p{margin:0}.homecat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.homecat{padding:0;overflow:hidden;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}.homecat:hover,.homecat:focus{transform:translateY(-3px);box-shadow:0 10px 24px #17203318;outline:2px solid color-mix(in srgb,var(--v) 45%,transparent)}.homecat-img{display:block;width:100%;height:145px;object-fit:cover;background:#f1f3f7}.homecat-placeholder{height:145px;display:grid;place-items:center;background:linear-gradient(135deg,#eaf1ff,#f6f7fb);color:var(--v);font-size:48px}.homecat-info{padding:14px}.homecat-info h3{margin:0 0 5px}.homecat-info p{font-size:13px;opacity:.7;min-height:34px;margin:0 0 12px}.homecat-link{font-size:13px;font-weight:700;color:var(--v)}.home-empty{grid-column:1/-1;text-align:center;padding:35px 20px;background:var(--c);border:1px dashed var(--l);border-radius:15px}.home-empty-icon{font-size:42px;color:var(--v)}.home-empty p{max-width:440px;margin:8px auto 18px;opacity:.7}.home-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}.home-shortcuts button{display:grid;gap:5px;text-align:left;padding:15px;background:var(--c);border:1px solid var(--l);border-radius:13px}.home-shortcuts button span{font-size:22px;color:var(--v)}.home-shortcuts small{opacity:.65}@media(max-width:650px){.homehead{padding:17px}.homehead h1{font-size:23px}.home-actions{width:100%}.home-actions button{flex:1}.homecat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.homecat-img,.homecat-placeholder{height:105px}.homecat-info{padding:10px}.homecat-info p{font-size:12px}.home-shortcuts{grid-template-columns:1fr}.home-toolbar{align-items:flex-start}}
 `;document.head.appendChild(homeStyle);
+// Toute la carte d'une catégorie sur l'accueil est interactive (souris + clavier).
+const homeCategoryOpen=(card)=>{
+  if(!card)return;
+  const id=card.dataset.id;
+  if(!id)return;
+  QR_ACTIVE_CAT=id;
+  T='catdetail';
+  nav();
+};
+document.addEventListener('click',e=>{
+  const card=e.target.closest('.homecat');
+  if(!card)return;
+  e.preventDefault();
+  homeCategoryOpen(card);
+},true);
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const card=e.target.closest?.('.homecat');
+  if(!card)return;
+  e.preventDefault();
+  homeCategoryOpen(card);
+});
 </script>
 
 
-<script id="efxPwaInstall">
-(()=>{let deferred=null;const btn=document.getElementById('installApp');if(!btn)return;
- const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
- const refresh=()=>{if(standalone()){btn.textContent='Application installée';btn.disabled=true}};refresh();
- window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;btn.hidden=false});
- window.addEventListener('appinstalled',()=>{deferred=null;btn.textContent='Application installée';btn.disabled=true});
- btn.addEventListener('click',async()=>{if(standalone()){refresh();return}if(deferred){deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;return}
- const ua=navigator.userAgent||'';if(/iPhone|iPad|iPod/i.test(ua)){alert('Pour installer EFX QR sur iPhone/iPad : ouvrez le menu Partager de Safari, choisissez « Sur l’écran d’accueil », puis « Ajouter ».')}else{alert('Si l’installation est proposée par votre navigateur, utilisez « Installer l’application » ou « Ajouter à l’écran d’accueil » dans le menu du navigateur. Vérifiez que le site est ouvert en HTTPS.')}
- });
- if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(e=>console.warn('Service worker non enregistré',e)))}
+<script>
+(()=>{
+  let deferredPrompt=null;
+  const btn=document.getElementById('installApp');
+  if(!btn)return;
+  const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  const isIOS=()=>/iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+  const isAndroid=()=>/Android/i.test(navigator.userAgent||'');
+  if(isStandalone()){btn.textContent='Application installée';btn.disabled=true;}
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault();
+    deferredPrompt=e;
+    btn.disabled=false;
+    btn.textContent='↓ Installer EFX QR';
+  });
+  window.addEventListener('appinstalled',()=>{
+    deferredPrompt=null;
+    btn.textContent='Application installée';
+    btn.disabled=true;
+  });
+  btn.addEventListener('click',async()=>{
+    if(isStandalone()){alert('EFX QR est déjà installée sur cet appareil.');return;}
+    if(deferredPrompt){
+      const promptEvent=deferredPrompt;
+      deferredPrompt=null;
+      await promptEvent.prompt();
+      const choice=await promptEvent.userChoice;
+      if(choice?.outcome==='accepted'){
+        btn.textContent='Installation en cours…';
+      }else{
+        btn.textContent='↓ Télécharger l’application';
+      }
+      return;
+    }
+    if(isIOS()){
+      alert('Pour installer EFX QR sur iPhone/iPad : ouvrez cette page dans Safari, appuyez sur Partager, choisissez « Sur l’écran d’accueil », puis « Ajouter ».');
+    }else if(isAndroid()){
+      alert('Pour installer EFX QR sur Android : ouvrez cette page dans Chrome, appuyez sur le menu ⋮ en haut à droite, puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ». Si cette option n’apparaît pas, vérifiez que le site est publié en HTTPS et que manifest.json et service-worker.js sont accessibles.');
+    }else{
+      alert('Ouvrez le menu de votre navigateur et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».');
+    }
+  });
+  if('serviceWorker' in navigator&&location.protocol==='https:'){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).catch(err=>console.warn('Service worker non enregistré',err)));
+  }
 })();
 </script>
 </body></html>
