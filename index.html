@@ -70,7 +70,7 @@ async function boot(){let session=null;try{session=(await sb.auth.getSession()).
  U=session.user;[ST,AB]=(await Promise.all([sb.rpc('qr_staff'),sb.rpc('qr_abonne')])).map(r=>r.data===true);OW=U.email.toLowerCase()===OWNER;
  try{localStorage.setItem('qr_off',JSON.stringify({id:U.id,email:U.email,st:ST,ab:AB,ts:Date.now()}))}catch(e){}
  $('#who').textContent=U.email;$('#out').hidden=false;nav()}
-async function qrAll(){const k='qr_res_'+U.id;try{if(OFFMODE)throw 0;const R=await qrAll();try{localStorage.setItem(k,JSON.stringify(R))}catch(e){}return R}catch(e){const c=localStorage.getItem(k);if(c)return JSON.parse(c);throw e||new Error('Aucune donnée enregistrée sur cet appareil : connectez-vous une fois en ligne.')}}
+async function qrAll(){const k='qr_res_'+U.id;try{if(OFFMODE)throw 0;const R=ok(await sb.from('qr_codes').select('id,code,mode,designation,payload').order('designation'));try{localStorage.setItem(k,JSON.stringify(R))}catch(e){}return R}catch(e){const c=localStorage.getItem(k);if(c)return JSON.parse(c);throw e||new Error('Aucune donnée enregistrée sur cet appareil : connectez-vous une fois en ligne.')}}
 const TABS=()=>[['home','Accueil'],['gen','Générer'],['res','Réserve'],['abo','Abonnement'],...(ST?[['dash','Tableau de bord']]:[])];
 async function nav(){$('#nv').innerHTML=TABS().map(([k,l])=>`<button data-t="${k}" class="${k===T?'go':''}">${ic(k)}<span class="lb">${l}</span></button>`).join('');$('#m').innerHTML=phHTML()+'<div id="v">Chargement…</div>';try{if(OFFMODE&&!['home','res'].includes(T))$('#v').innerHTML='<div class="c">Cette section nécessite une connexion Internet.</div>';else await VIEWS[T]()}catch(e){$('#v').textContent='Erreur : '+e.message}}
 const MODES=[['G','Gros'],['D','Détail'],['C','Gros + Détail']];
